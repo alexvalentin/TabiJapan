@@ -146,7 +146,7 @@ h1{font-family:var(--f-head);font-weight:700;font-size:30px;line-height:1.05;mar
 .itinerary-heading{margin:0 0 12px;font-size:16px;font-weight:700;color:var(--ink)}
 .hotel small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .hotel div{min-width:0}
-ul.stops{list-style:none;margin:0;padding:0 14px;display:flex;flex-direction:column;gap:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+ul.stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;position:relative;background:none;border:0;box-shadow:none}
 ul.stops:empty{display:none}
 .at-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .at-x{border:1px solid var(--line);border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center;box-sizing:border-box;background:var(--surface2);color:var(--muted);font-size:14px;line-height:1;cursor:pointer}
@@ -157,7 +157,9 @@ ul.stops:empty{display:none}
 .at-dialog input,.at-dialog textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink)}
 .at-dialog button:disabled{opacity:.45;cursor:not-allowed}
 .at-dialog .acts{display:flex;justify-content:flex-end;gap:8px}
-ul.stops .stop:last-child{border-bottom:0}
+ul.stops .stop,ul.stops .stop:last-child{position:relative;padding:34px 14px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.removable-cost{position:relative;padding-top:34px!important}
+.corner-x{position:absolute;top:8px;right:10px;z-index:1}
 .stop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 .stop:last-child{border-bottom:0}
 .chk{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;margin:-6px 0 0 -8px}
@@ -588,7 +590,7 @@ function stopHtml(s){
       ((s.s||s.p)?'<div class="meta">'+pill(s)+(s.p?'<span class="price">'+esc(s.p)+'</span>':'')+'</div>':'')+
       (s.note?'<div class="note">'+esc(s.note)+'</div>':'')+
       linksHtml(s,city,true)+
-    '</div><div class="at-actions"><button type="button" class="at-x" data-at-delete="'+esc(s.id)+'" data-at-day="'+s.day.d+'" aria-label="Șterge '+esc(s.n)+'">×</button>'+stHtml(s.id)+'</div></li>';
+    '</div><div class="at-actions"><button type="button" class="at-x corner-x" data-at-delete="'+esc(s.id)+'" data-at-day="'+s.day.d+'" aria-label="Șterge '+esc(s.n)+'">×</button>'+stHtml(s.id)+'</div></li>';
 }
 function flDayLab(n){var dd=dayBy(n);return dd.wd+", "+tripDate(n);}
 var FL_ZONES={ro:{label:"România",offset:120},qa:{label:"Qatar",offset:180},jp:{label:"Japonia",offset:540}};
@@ -873,7 +875,23 @@ COSTS.forEach(function(x){var m=CM[x.id]||{};x.d=m.d||null;x.s=m.s||"";x.u=m.u||
 var CXK="japonia2026-cost-extra", EXTRA=[];
 try{EXTRA=JSON.parse(localStorage.getItem(CXK)||"[]")||[];}catch(e){EXTRA=[];}
 function cxSave(){try{localStorage.setItem(CXK,JSON.stringify(EXTRA));}catch(e){}}
-function cAll(){return COSTS.concat(EXTRA);}
+var CDK="japonia2026-cost-deleted", CD={};
+try{CD=JSON.parse(localStorage.getItem(CDK)||"{}")||{};}catch(e){}
+function cdSave(){try{localStorage.setItem(CDK,JSON.stringify(CD));}catch(e){}}
+function cAll(){return COSTS.concat(EXTRA).filter(function(x){return !CD[x.id];});}
+function costDeleteDialog(x){
+ if(document.getElementById("cost-dialog"))return;
+ var dlg=document.createElement("dialog");dlg.id="cost-dialog";dlg.className="at-dialog";
+ var d=x.d?dayBy(x.d):null, date=d?" de pe ziua de <b>"+esc(tripDate(d.d)+" ("+d.code+dlab(d.d)+")")+"</b>":"";
+ dlg.innerHTML='<form><h3>Șterge cheltuiala</h3><p>Ești de acord să ștergi <b>'+esc(x.a)+'</b> din lista de cheltuieli'+date+'?</p><label>Scrie exact numele atracției: <b>'+esc(x.a)+'</b><input autocomplete="off" autocapitalize="off" spellcheck="false" required></label><div class="acts"><button type="button" class="cbtn">Renunță</button><button type="submit" class="cbtn pri" disabled>Șterge</button></div></form>';
+ document.body.appendChild(dlg);var input=dlg.querySelector("input"), submit=dlg.querySelector('[type="submit"]');
+ input.oninput=function(){submit.disabled=input.value!==x.a;};
+ dlg.querySelector('[type="button"]').onclick=function(){dlg.close();};
+ dlg.addEventListener("close",function(){dlg.remove();});
+ dlg.querySelector("form").onsubmit=function(e){e.preventDefault();if(input.value!==x.a)return;CD[x.id]=1;delete CE[x.id];cdSave();sbPush("costdeleted:"+x.id,{del:1});dlg.close();render(true);toast("Cheltuială ștearsă");};
+ dlg.showModal();input.focus();
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cost-delete]");if(!b)return;var x=cAll().find(function(z){return z.id===b.getAttribute("data-cost-delete");});if(x)costDeleteDialog(x);});
 var FB=[
 {id:"f1",d:14,f:"București",t:"Doha",al:"Qatar Airways",no:"",dep:"16:20",arr:"",ao:0,note:""},
 {id:"f2",d:15,f:"Doha",t:"Narita",al:"",no:"",dep:"",arr:"",ao:0,note:""},
@@ -982,7 +1000,7 @@ document.addEventListener("change",function(e){
 });
 function costRow(x){
   var v=cget(x), ed=!!CE[x.id], h='';
-  h+='<div class="crow" id="'+x.id+'"><div class="top"><h3>'+esc(x.a)+'</h3>'+(v.b&&!ed?'<span class="got">'+(x.fl?'Bilet cumpărat':'Bilet cumpărat')+'</span>':'')+'</div>';
+  h+='<div class="crow'+(!x.fl?' removable-cost':'')+'" id="'+x.id+'">'+(!x.fl?'<button type="button" class="at-x corner-x" data-cost-delete="'+esc(x.id)+'" aria-label="Șterge '+esc(x.a)+'">×</button>':'')+'<div class="top"><h3>'+esc(x.a)+'</h3>'+(v.b&&!ed?'<span class="got">Bilet cumpărat</span>':'')+'</div>';
   if(!ed){
     var mt='';
     if(x.d){var dd=dayBy(x.d);mt+='<span><b>Ziua:</b> <a href="#zi-'+x.d+'">'+dd.wd+', '+tripDate(x.d)+'</a></span>';}
@@ -995,7 +1013,7 @@ function costRow(x){
     h+='<div class="edit">'+costBasis(x.id)+(x.fl?'':'<label>Preț (¥)<input type="number" inputmode="decimal" step="any" min="0" id="y-'+x.id+'" value="'+(v.y==null?'':v.y)+'"></label>')+
        '<label>'+'Preț (RON)'+'<input type="number" inputmode="decimal" step="any" min="0" id="r-'+x.id+'" value="'+(v.r==null?'':v.r)+'"></label>'+
        '<label class="cchk"><input type="checkbox" id="b-'+x.id+'"'+(v.b?' checked':'')+'> Bilet cumpărat</label></div>'+
-       '<div class="acts" style="gap:8px">'+(x.custom?'<button class="cbtn" data-cx="'+x.id+'">Șterge</button>':'')+'<button class="cbtn pri" data-cs="'+x.id+'">Salvează</button></div>';
+       '<div class="acts" style="gap:8px">'+'<button class="cbtn pri" data-cs="'+x.id+'">Salvează</button></div>';
   }else{
     h+='<div class="top"><div class="am"><div>'+costAmounts(v,1)+' <span>/ persoană</span></div><div>'+costAmounts(v,2)+' <span>/ 2 persoane</span></div></div><button class="cbtn" data-ce="'+x.id+'">Editează</button></div>';
   }
@@ -1535,6 +1553,8 @@ function sbApply(rows){
     }else if(kind==="attraction"){
       var av=v.del?{del:1}:{d:+v.d,n:sbStr(v.n,120),t:sbTime(v.t),note:sbStr(v.note,500)};
       if((av.del||(id.indexOf("a-")===0&&av.d>=15&&av.d<=31&&av.n))&&JSON.stringify(AO[id])!==JSON.stringify(av)){AO[id]=av;attractionApply();ch=true;}
+    }else if(kind==="costdeleted"){
+      if(v.del&&!CD[id]){CD[id]=1;delete CE[id];ch=true;}
     }else if(kind==="cost"){
       var n={y:sbNum(v.y),r:sbNum(v.r),b:v.b?1:0}, o=CV[id];
       if(!o||o.y!==n.y||o.r!==n.r||o.b!==n.b){CV[id]=n;ch=true;}
@@ -1570,6 +1590,7 @@ function sbSeed(rem){
   var flag="";try{flag=localStorage.getItem(SBI)||"";}catch(e){}
   if(flag===sbCode)return;
   ["seen","bought"].forEach(function(kind){for(var id in S[kind]){var k=kind+":"+id;if(!rem[k]&&!sbQ.hasOwnProperty(k))sbQ[k]={on:1};}});
+  for(var cid in CD){var dk="costdeleted:"+cid;if(!rem[dk]&&!sbQ.hasOwnProperty(dk))sbQ[dk]={del:1};}
   for(var id in CV){var k2="cost:"+id;if(!rem[k2]&&!sbQ.hasOwnProperty(k2))sbQ[k2]=CV[id];}
   EXTRA.forEach(function(z){var k3="extra:"+z.id;if(!rem[k3]&&!sbQ.hasOwnProperty(k3))sbQ[k3]=z;});
   for(var tid in TN){var k5="tn:"+tid;if(!rem[k5]&&!sbQ.hasOwnProperty(k5))sbQ[k5]=TN[tid];}
@@ -1584,7 +1605,7 @@ function sbSeed(rem){
   try{localStorage.setItem(SBI,sbCode);}catch(e){}
 }
 function sbEditing(){
-  if(document.getElementById("at-dialog")||document.getElementById("info-dialog"))return true;
+  if(document.getElementById("at-dialog")||document.getElementById("info-dialog")||document.getElementById("cost-dialog"))return true;
   var a=document.activeElement, tg=a&&a.tagName;
   if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return true;
   for(var k in CE)return true;
@@ -1594,7 +1615,7 @@ function sbEditing(){
 function sbPersist(){
   try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}
   try{localStorage.setItem(CK,JSON.stringify(CV));}catch(e){}
-  cxSave();flSave();xSave();attractionSave();infoSave();
+  cxSave();flSave();xSave();attractionSave();infoSave();cdSave();
 }
 async function sbSync(){
   if(!sbOn())return;
