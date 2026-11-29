@@ -2,7 +2,8 @@
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tabi"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}.cost-tg{grid-template-columns:repeat(3,minmax(0,1fr))}
+</style></head><body>
 <title>Tabi Japan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#14213d">
@@ -949,7 +950,7 @@ function hoForm(x,k){
     '<label>Check-in<input type="text" id="ho-ci" value="'+v(h.ci)+'" autocomplete="off"></label>'+
     '<label>Check-out<input type="text" id="ho-co" value="'+v(h.co)+'" autocomplete="off"></label>'+
     '<label>Nopți<input type="number" inputmode="numeric" min="1" id="ho-n" value="'+v(h.n)+'"></label>'+
-    '<label>Preț cuplu, €<input type="number" inputmode="decimal" step="any" id="ho-e" value="'+v(h.e)+'"></label>'+
+    '<input type="hidden" id="ho-e" value="'+v(h.e)+'">'+
     '<label>Preț cuplu, ¥<input type="number" inputmode="numeric" id="ho-y" value="'+v(h.y)+'"></label>'+
     '<label>Preț cuplu, RON<input type="number" inputmode="numeric" id="ho-r" value="'+v(h.r)+'"></label></div>'+
     '<div class="acts" style="gap:8px;flex-wrap:wrap"><button class="cbtn" data-hr="'+x.cc+'">Valorile inițiale</button><button class="cbtn" data-hc="1">Anulează</button><button class="cbtn pri" data-hs="'+x.cc+'">Salvează</button></div></div>';
@@ -1041,11 +1042,11 @@ function viewCosts(){
     var c=hx(k);x=Object.assign({},x,{n:c.n,ci:c.ci,co:c.co});
     h+='<div class="crow"><div class="top"><h3>'+esc(x.name)+'</h3><span class="got" style="background:var(--surface2);color:var(--muted)">'+x.city+'</span></div>'+
       '<div class="cmeta"><span><b>Ședere:</b> '+x.n+' nopți · '+(x.n+1)+' zile</span><span><b>Check-in:</b> '+esc(fullTripDates(x.ci))+'</span><span><b>Check-out:</b> '+esc(fullTripDates(x.co))+'</span></div>'+
-      '<dl class="kv"><dt>Preț cuplu</dt><dd>'+ef(c.e)+' € · '+nf(c.y)+' ¥ · ≈'+nf(c.r)+' RON</dd>'+
-      '<dt>Pe persoană</dt><dd>'+ef(c.e/2)+' € · '+nf(c.y/2)+' ¥ · ≈'+nf(c.r/2)+' RON</dd>'+
-      '<dt>Pe noapte (cuplu)</dt><dd>'+ef(Math.round(c.e/x.n*10)/10)+' € · '+nf(c.y/x.n)+' ¥ · ≈'+nf(c.r/x.n)+' RON</dd></dl>'+(HEE===x.cc?hoForm(x,k):'<div class="btnrow"><button class="cbtn" data-he="'+x.cc+'">Editează detaliile</button></div>')+'</div>';
+      '<dl class="kv"><dt>Preț cuplu</dt><dd>'+nf(c.y)+' ¥ · ≈'+nf(c.r)+' RON</dd>'+
+      '<dt>Pe persoană</dt><dd>'+nf(c.y/2)+' ¥ · ≈'+nf(c.r/2)+' RON</dd>'+
+      '<dt>Pe noapte (cuplu)</dt><dd>'+nf(c.y/x.n)+' ¥ · ≈'+nf(c.r/x.n)+' RON</dd></dl>'+(HEE===x.cc?hoForm(x,k):'<div class="btnrow"><button class="cbtn" data-he="'+x.cc+'">Editează detaliile</button></div>')+'</div>';
   });
-  h+='<div class="card"><span class="kicker">Total hoteluri · '+hs0.n+' nopți</span><div class="tg"><span>Cuplu</span><span>'+ef(he)+' €</span><span>'+nf(hy)+' ¥</span><span>≈'+nf(hr)+' RON</span><span>Pe persoană</span><span>'+ef(he/2)+' €</span><span>'+nf(hy/2)+' ¥</span><span>≈'+nf(hr/2)+' RON</span></div></div></div>';
+  h+='<div class="card"><span class="kicker">Total hoteluri · '+hs0.n+' nopți</span><div class="tg cost-tg"><span>Cuplu</span><span>'+nf(hy)+' ¥</span><span>≈'+nf(hr)+' RON</span><span>Pe persoană</span><span>'+nf(hy/2)+' ¥</span><span>≈'+nf(hr/2)+' RON</span></div></div></div>';
   /* atractii */
   h+='<div id="sec-atr" class="stack" style="gap:10px"><h3 class="sec" style="font-size:20px;margin:14px 0 0">Atracții și transport</h3>';
   h+='<div class="cs"><div class="card"><span class="kicker">Total</span><b>'+nf(ty)+' ¥</b><small>≈ '+nf(tr)+' RON</small></div>'+
