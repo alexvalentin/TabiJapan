@@ -1283,7 +1283,7 @@ var STO=null;
 function stHtml(id){
   var cur=ST[id]||"";
   if(STO===id)return '<div class="st3 open" role="group" aria-label="Stare">'+["v","n","c"].map(function(k){return '<button class="st3b '+k+' on" data-st="'+k+'" data-sid="'+id+'">'+STL[k]+'</button>';}).join("")+'<button class="st3b z" data-st="" data-sid="'+id+'">Alege starea</button></div>';
-  return '<div class="st3"><button class="st3b '+(cur||'z')+(cur?' on':'')+'" data-sopen="'+id+'">'+(cur?STL[cur]:'Alege starea')+' ▾</button></div>';
+  return '<div class="st3"><button class="st3b '+(cur||'z')+(cur?' on':'')+'" data-sopen="'+id+'">'+(cur?STL[cur]:'Alege starea')+'</button></div>';
 }
 var TNK="japonia2026-tn", XCK="japonia2026-xc", TN={}, XC={}, TE=null, XE=null, XDEL=null;
 try{TN=JSON.parse(localStorage.getItem(TNK)||"{}")||{};}catch(e){TN={};}
